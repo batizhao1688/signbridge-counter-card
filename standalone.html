@@ -1,0 +1,248 @@
+<!doctype html>
+<!-- SignBridge Counter Card — standalone MOCK demo (single file, no network, no API key). Generated from static/index.html + style.css + app.js with backend calls replaced by local mock data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCK DEMO — SignBridge Counter Card — sign, show, be understood</title>
+<style>
+/* inlined from static/style.css */
+:root{--bg:#0b1220;--card:#16213a;--text:#f5f8ff;--muted:#b9c6e4;--accent:#ffd60a;--ok:#2ee6a8;--danger:#ff5d5d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header,main,footer{max-width:880px;margin:0 auto;padding:20px}
+h1{font-size:2rem;margin:.2em 0}.tagline{color:var(--muted);font-size:1.1rem}
+.banner{border:2px solid var(--accent);border-radius:12px;padding:10px 14px;font-weight:700}
+.banner.live{border-color:var(--ok)}
+section{background:var(--card);border-radius:16px;padding:18px;margin:16px 0}
+section.emergency{border:2px solid var(--danger)}
+video{width:100%;max-height:360px;background:#000;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button,.file-btn{background:var(--accent);color:#111;border:0;border-radius:12px;
+  padding:14px 18px;font-size:1.05rem;font-weight:700;cursor:pointer;min-height:52px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.file-btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.hint{color:var(--muted)}
+#captions .cap{font-size:1.6rem;font-weight:700;background:#0b1220;border-left:8px solid var(--ok);
+  border-radius:10px;padding:12px 16px;margin:10px 0}
+#captions .meta{font-size:.95rem;color:var(--muted);font-weight:400}
+#captions .cap.urgent{border-left-color:var(--danger)}
+.empty{color:var(--muted)}
+textarea,input{width:100%;font-size:1.1rem;padding:12px;border-radius:10px;border:2px solid var(--muted);
+  background:#0b1220;color:var(--text);margin:6px 0 12px}
+#reply-big{font-size:1.8rem;font-weight:800;min-height:1.2em}
+#bigcard{position:fixed;inset:0;background:#fff;color:#000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;z-index:10;text-align:center}
+#bigcard[hidden]{display:none}
+#bigcard-text{font-size:clamp(2rem,7vw,4rem);font-weight:900;line-height:1.25}
+#bigcard button{background:#000;color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>SignBridge Counter Card</h1>
+  <p class="tagline">For Deaf signers at clinics, pharmacies and counters:
+  sign to the camera, get big captions, show the card, hear the reply typed back.</p>
+  <p id="mode-banner" class="banner" role="status">⚠ MOCK DEMO (standalone file): captions are simulated locally in your browser — no server, no network, no API key, NOT real recognition. Live IRIS 5 recognition runs only in the full version with a server-side key (not yet verified live).</p>
+</header>
+
+<main>
+  <section aria-labelledby="step1">
+    <h2 id="step1">1 · Sign or pick a demo clip</h2>
+    <video id="preview" autoplay muted playsinline aria-label="Camera preview"></video>
+    <div class="row">
+      <button id="btn-camera" type="button">Turn camera on</button>
+      <button id="btn-record" type="button" disabled>● Record signing</button>
+      <label class="file-btn">Upload a signing clip
+        <input id="file" type="file" accept="video/*" hidden>
+      </label>
+    </div>
+    <p class="hint">Tip from Sign-Speak docs: sign at normal conversational speed,
+    landscape if you can, upper body in frame. Slow “over-enunciating” lowers accuracy.</p>
+    <div class="row" role="group" aria-label="Demo scenarios (mock mode)">
+      <span>Try a scenario:</span>
+      <button data-scenario="clinic" type="button">Clinic</button>
+      <button data-scenario="pharmacy" type="button">Pharmacy</button>
+      <button data-scenario="emergency" type="button">Emergency</button>
+      <button data-scenario="food" type="button">Food stall</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="step2">
+    <h2 id="step2">2 · Your captions</h2>
+    <div id="captions" aria-live="polite"><p class="empty">Nothing yet — record, upload, or tap a scenario.</p></div>
+    <div class="row">
+      <button id="btn-speak" type="button" disabled>🔊 Speak captions aloud</button>
+      <button id="btn-show" type="button" disabled>Show big card to staff</button>
+      <button id="btn-copy" type="button" disabled>Copy text</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="step3">
+    <h2 id="step3">3 · Staff reply (typed, shown big)</h2>
+    <label for="reply">Staff: please type your reply here</label>
+    <textarea id="reply" rows="2" placeholder="e.g. Please take queue number 42. The doctor will see you in 10 minutes."></textarea>
+    <div id="reply-big" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="emergency-h" class="emergency">
+    <h2 id="emergency-h">Emergency card (works with no network)</h2>
+    <p id="emergency-text">I am Deaf and cannot hear you. Please face me and type or write.
+    In an emergency in Singapore call <strong>995</strong> (ambulance/fire) or <strong>999</strong> (police).</p>
+    <label>Allergies <input id="allergy" placeholder="e.g. penicillin"></label>
+    <label>Emergency contact <input id="contact" placeholder="name + phone"></label>
+    <div class="row">
+      <button id="btn-emergency-show" type="button">Show emergency card full-screen</button>
+      <button id="btn-emergency-speak" type="button">🔊 Speak emergency card</button>
+    </div>
+    <p class="hint">Stored only in this browser (localStorage). Nothing is uploaded.</p>
+  </section>
+</main>
+
+<div id="bigcard" hidden role="dialog" aria-modal="true" aria-label="Big show card">
+  <p id="bigcard-text"></p>
+  <button id="btn-close-card" type="button">Tap to close</button>
+</div>
+
+<footer>
+  <p>Prototype for the Sign-Speak IRIS 5 Hackathon — standalone MOCK demo file for judges to try the flow. This file makes no network requests and contains no API key; captions are simulated locally and are not real recognition. The full version calls Sign-Speak IRIS 5 from a server when a key is configured there (live mode not yet verified). Video is never stored or uploaded by this file.</p>
+</footer>
+<script>
+/* inlined from static/app.js, backend calls replaced with local mock */
+"use strict";
+const $ = (s) => document.querySelector(s);
+let captions = [], stream = null, recorder = null, chunks = [];
+
+// STANDALONE MOCK BUILD: no server, no network, no API key.
+// All captions below are simulated locally in your browser.
+const MOCK_SCENARIOS = {
+  clinic: [
+    {text: "Hello, I am Deaf. Please face me and type your reply.", start: 0.0, end: 2.4, confidence: 0.94},
+    {text: "I have a fever and I need to see a doctor today.", start: 2.5, end: 5.1, confidence: 0.91},
+  ],
+  pharmacy: [
+    {text: "I need this medicine, please. I am allergic to penicillin.", start: 0.0, end: 3.2, confidence: 0.93},
+  ],
+  emergency: [
+    {text: "Please help me. I need an ambulance. I cannot hear you.", start: 0.0, end: 3.0, confidence: 0.96},
+  ],
+  food: [
+    {text: "One chicken rice, less spicy, takeaway please. Thank you.", start: 0.0, end: 3.4, confidence: 0.90},
+  ],
+};
+const URGENCY_WORDS = ["ambulance","emergency","help","allergic","allergy","pain","fever","doctor","hospital","bleeding"];
+function urgencyOf(caps) {
+  const joined = caps.map(c => c.text.toLowerCase()).join(" ");
+  if (["ambulance","emergency","bleeding"].some(w => joined.includes(w))) return "emergency";
+  if (URGENCY_WORDS.some(w => joined.includes(w))) return "medical";
+  return "everyday";
+}
+function health() {
+  $("#mode-banner").textContent =
+    "⚠ MOCK DEMO (standalone file): captions are simulated locally in your browser — " +
+    "no server, no network, no API key, NOT real recognition. Live IRIS 5 recognition " +
+    "runs only in the full version with a server-side key (not yet verified live).";
+}
+
+function renderCaptions(data) {
+  captions = data.captions || [];
+  const box = $("#captions");
+  box.innerHTML = "";
+  if (data.mock) {
+    const p = document.createElement("p");
+    p.className = "hint"; p.textContent = "⚠ Mock captions (no API key configured) — not real recognition.";
+    box.appendChild(p);
+  }
+  if (data.note) {
+    const n = document.createElement("p");
+    n.className = "hint"; n.textContent = data.note;
+    box.appendChild(n);
+  }
+  for (const c of captions) {
+    const div = document.createElement("div");
+    div.className = "cap" + (data.urgency !== "everyday" ? " urgent" : "");
+    div.textContent = c.text;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const conf = c.confidence != null ? ` · confidence ${Math.round(c.confidence * 100)}%` : "";
+    meta.textContent = `${c.start.toFixed(1)}s–${c.end.toFixed(1)}s${conf}` +
+      (data.urgency !== "everyday" ? ` · flagged: ${data.urgency}` : "");
+    div.appendChild(meta); box.appendChild(div);
+  }
+  if (data.urgency === "emergency" && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  for (const id of ["#btn-speak", "#btn-show", "#btn-copy"]) $(id).disabled = !captions.length;
+}
+
+function recognize(scenario, note) {
+  $("#captions").innerHTML = "<p class='empty'>Simulating captions locally (mock)…</p>";
+  const caps = MOCK_SCENARIOS[scenario] || MOCK_SCENARIOS.clinic;
+  setTimeout(() => renderCaptions({captions: caps, mock: true, urgency: urgencyOf(caps), note}), 450);
+}
+
+document.querySelectorAll("[data-scenario]").forEach((btn) =>
+  btn.addEventListener("click", () => recognize(btn.dataset.scenario)));
+
+$("#file").addEventListener("change", (e) => {
+  if (!e.target.files[0]) return;
+  recognize("clinic", "Your clip was NOT uploaded anywhere. This standalone file has no " +
+    "recognition backend, so it shows simulated clinic captions instead.");
+});
+
+$("#btn-camera").addEventListener("click", async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    $("#preview").srcObject = stream; $("#btn-record").disabled = false;
+  } catch { alert("Camera unavailable or permission denied. You can upload a clip instead."); }
+});
+
+$("#btn-record").addEventListener("click", () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  chunks = []; recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  recorder.onstop = () => {
+    $("#btn-record").textContent = "● Record signing";
+    recognize("clinic", "Your recording stayed on this device and was NOT sent anywhere. " +
+      "This standalone file has no recognition backend, so it shows simulated clinic captions instead.");
+  };
+  recorder.start(); $("#btn-record").textContent = "■ Stop & recognize";
+});
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) { alert("Speech not supported in this browser."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; speechSynthesis.speak(u);
+}
+const captionText = () => captions.map((c) => c.text).join(" ");
+$("#btn-speak").addEventListener("click", () => speak(captionText()));
+$("#btn-copy").addEventListener("click", () => navigator.clipboard?.writeText(captionText()));
+
+function showCard(text) { $("#bigcard-text").textContent = text; $("#bigcard").hidden = false; }
+$("#btn-show").addEventListener("click", () => showCard(captionText()));
+$("#btn-close-card").addEventListener("click", () => { $("#bigcard").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#bigcard").hidden = true; });
+
+$("#reply").addEventListener("input", (e) => { $("#reply-big").textContent = e.target.value; });
+
+// Emergency card: localStorage only, works offline
+for (const id of ["allergy", "contact"]) {
+  const el = document.getElementById(id);
+  el.value = localStorage.getItem("signbridge-" + id) || "";
+  el.addEventListener("input", () => localStorage.setItem("signbridge-" + id, el.value));
+}
+function emergencyText() {
+  let t = "I am Deaf and cannot hear you. Please face me and type or write. " +
+    "Emergency in Singapore: 995 ambulance/fire, 999 police.";
+  if ($("#allergy").value) t += " Allergy: " + $("#allergy").value + ".";
+  if ($("#contact").value) t += " Emergency contact: " + $("#contact").value + ".";
+  return t;
+}
+$("#btn-emergency-show").addEventListener("click", () => showCard(emergencyText()));
+$("#btn-emergency-speak").addEventListener("click", () => speak(emergencyText()));
+
+health();
+
+</script>
+</body>
+</html>
